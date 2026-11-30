@@ -18,7 +18,8 @@ Todo corre en la nube, sin la computadora encendida.
 
 | Integrante | Rol |
 |---|---|
-| Javier Aram Ortega Cortez | Todo el proyecto (equipo de una persona) |
+| Javier Aram Ortega Cortez | Backend  |
+| Yordi Hernandez Coronado  | Frontend |
 
 ## Video
 
