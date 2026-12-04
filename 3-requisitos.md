@@ -11,12 +11,12 @@
 | RF5 | El sistema crea un evento en el calendario del hotel por cada reservación registrada | Cada reservación con estado «Registrada» tiene un evento con habitación, huésped, plataforma y las mismas fechas de la hoja | Debe |
 | RF6 | El sistema envía al huésped las instrucciones de llegada 48 horas antes de su entrada | Una reservación con entrada dentro de las próximas 48 h recibe un solo correo de instrucciones en máximo 30 min; una con entrada en 5 días no recibe nada | Debe |
 | RF7 | El sistema envía al huésped una solicitud de reseña después de su salida | Una reservación cuya fecha de salida ya pasó recibe un solo correo de reseña; al volver a correr el flujo no se envía otra vez | Debe |
-| RF8 | El sistema envía un reporte diario al responsable | Cada día a las 20:00 llega un correo con el número de reservaciones registradas, conflictos y errores del día, y los números coinciden con la hoja | Debería |
+| RF8 | El sistema funciona en la nube, sin ninguna computadora del equipo encendida | Con las dos computadoras apagadas, un correo de prueba enviado desde un celular queda registrado en la hoja y en el calendario | Debe |
 
 ## Requisitos no funcionales
 
 | ID | Requisito | Se cumple si… | Prioridad |
 |---|---|---|---|
-| RNF1 | El sistema funciona en la nube, sin ninguna computadora del equipo encendida | Con las dos computadoras apagadas, un correo de prueba enviado desde un celular queda registrado en la hoja y en el calendario | Debe |
-| RNF2 | El sistema registra una reservación en un tiempo máximo de 5 minutos desde que llega el correo | En 5 correos medidos con cronómetro, ninguno tarda más de 5 minutos en aparecer en la hoja | Debe |
+| RNF1 | El sistema envía un reporte diario al responsable | Cada día a las 20:00 llega un correo con el número de reservaciones registradas, conflictos y errores del día, y los números coinciden con la hoja | Debería |
+| RNF2 | El sistema registra una reservación en un tiempo máximo de 5 minutos desde que llega el correo | En 5 correos medidos con cronómetro, ninguno tarda más de 5 minutos en aparecer en la hoja | Debería |
 | RNF3 | El sistema no guarda contraseñas, tokens ni claves en el repositorio | Al buscar en todos los archivos del repositorio las palabras «password», «token» y «key», no aparece ninguna credencial; todas están en las credenciales de n8n | Debe |
