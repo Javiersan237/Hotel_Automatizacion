@@ -11,7 +11,7 @@
 | **3. Canales** | Plataformas de reservación (Booking, Airbnb y Expedia), correo del hotel y recomendaciones de huéspedes |
 | **4. Relación con clientes** | Atención personal: confirmación de la reservación, instrucciones de llegada antes del viaje y solicitud de reseña al salir |
 | **5. Fuentes de ingreso** | Cobro por noche de hospedaje, con tarifa promedio de $900 MXN; más alta en fines de semana, puentes y temporada alta |
-| **6. Recursos clave** | Las 14 habitaciones, la recepcionista, el calendario de ocupación y la reputación del hotel en las plataformas (reseñas) |
+| **6. Recursos clave** | Las 14 habitaciones, la recepcionista, el gerente/dueño del hotel, el calendario de ocupación y la reputación del hotel en las plataformas (reseñas) |
 | **7. Actividades clave** | Recibir y registrar reservaciones, evitar que una habitación se venda dos veces, preparar las habitaciones y atender a los huéspedes |
 | **8. Socios clave** | Plataformas de reservación, proveedores de limpieza y lavandería, guías y transporte local |
 | **9. Estructura de costos** | Sueldo de la recepcionista y del personal de limpieza, servicios (luz, agua, gas, internet), mantenimiento y comisiones de las plataformas por cada reservación |
