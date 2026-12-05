@@ -140,11 +140,11 @@ Cada requisito de `3-requisitos.md` con el caso de uso que lo cumple, las clases
 | RF5 · Crear evento en el calendario | CU4 · Registrar en hoja y calendario | Reservacion | Flujo A · 5. Google Sheets «Agregar reservación» → Google Calendar «Crear evento» |
 | RF6 · Instrucciones 48 h antes | CU6 · Enviar instrucciones de llegada | Reservacion, Aviso, Configuracion | Flujo B · 1. Schedule Trigger → Google Sheets «Leer reservaciones» → Filter «Llegan en 48 h» → Gmail «Instrucciones» → Google Sheets «Marcar enviadas» |
 | RF7 · Solicitud de reseña | CU7 · Solicitar reseña | Reservacion, Aviso, Configuracion | Flujo B · 2. Filter «Ya salieron» → Gmail «Reseña» → Google Sheets «Marcar reseña» |
-| RF8 · Reporte diario | CU8 · Enviar reporte diario | Aviso, Configuracion, Reservacion, Conflicto | Flujo B · 3. Schedule Trigger diario → Code «Armar reporte» → Gmail «Reporte» |
-| RNF1 · Corre en la nube | Todos | Todas | n8n Cloud (los dos flujos activos) |
+| RF8 · Corre en la nube | Todos | Todas | n8n Cloud (los dos flujos activos) |
+| RNF1 · Reporte diario | CU8 · Enviar reporte diario | Aviso, Configuracion, Reservacion, Conflicto | Flujo B · 3. Schedule Trigger diario → Code «Armar reporte» → Gmail «Reporte» |
 | RNF2 · Registro en máximo 5 min | CU1 · Recibir reservación | Reservacion | Flujo A · 1. Gmail Trigger (intervalo de revisión) |
 | RNF3 · Sin credenciales en el repo | Todos | Configuracion | Credenciales de n8n (fuera del repo) |
 
 **Comprobación:**
 - Ningún requisito sin caso de uso: los 8 RF y los 3 RNF tienen al menos uno.
-- Ninguna clase sin requisito: Reservacion (RF1 a RF8), Habitacion (RF3), Conflicto (RF4, RF8), Aviso (RF3, RF4, RF6, RF7, RF8), Configuracion (RF6, RF7, RF8, RNF3).
+- Ninguna clase sin requisito: Reservacion (RF1 a RF8), Habitacion (RF3), Conflicto (RF4, RNF1), Aviso (RF3, RF4, RF6, RF7, RNF1), Configuracion (RF6, RF7, RNF1, RNF3).

@@ -28,7 +28,7 @@ Correos de reservación inventados para probar el Flujo A y el Flujo B. Ningún 
 | 12 | Booking | 11 | 22 → 24 dic | Llegada lejana | Registrada; **no** recibe instrucciones todavía | RF6 |
 
 **Totales:** 12 correos · 8 se registran · 1 traslape · 3 errores de datos · 1 caso límite.
-El reporte diario (RF8) de ese día debe decir: 8 registradas, 1 conflicto y 3 errores.
+El reporte diario (RNF1) de ese día debe decir: 8 registradas, 1 conflicto y 3 errores.
 
 > Los correos 10 y 11 dependen del día en que se prueban. Antes de enviarlos se cambian las fechas: en el 10, la entrada es mañana; en el 11, la salida es ayer.
 

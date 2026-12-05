@@ -19,21 +19,19 @@ Calificación de 1 a 5 por criterio; el total es la suma de (calificación × pe
 
 **Resultado:** gana **n8n Cloud** por su disparador de Gmail y porque el flujo se ve completo en pantalla, lo que ayuda a explicarlo en la defensa. Google Apps Script queda cerca y es el respaldo si la prueba de n8n falla. Make queda abajo porque cada paso gasta un crédito de los 1,000 mensuales de su plan gratuito. El caso aparece en el catálogo de n8n y de Make, así que la elección queda dentro de lo validado.
 
-**Por qué el criterio propio.** El corazón del caso es decidir si dos reservaciones se encimen (`nueva.entrada < existente.salida` y `nueva.salida > existente.entrada`). Eso no lo resuelve un nodo ya hecho: requiere escribir la comparación. Por eso se califica qué tan cómodo es meter lógica propia en cada herramienta (en n8n, un nodo Code con JavaScript; en Make, funciones de fecha más limitadas).
+**Por qué el criterio propio.** El corazón del caso es decidir si dos reservaciones se enciman (`nueva.entrada < existente.salida` y `nueva.salida > existente.entrada`). Eso no lo resuelve un nodo ya hecho: requiere escribir la comparación. Por eso se califica qué tan cómodo es meter lógica propia en cada herramienta (en n8n, un nodo Code con JavaScript; en Make, funciones de fecha más limitadas).
 
 ## Ficha del stack
 
 | Pieza | Tipo | Versión exacta | Qué hace en el proyecto | Qué se descartó y por qué |
 |---|---|---|---|---|
-| n8n Cloud | Herramienta sin código | n8n 3.4.1 | Corre los flujos A y B en la nube | Make: gasta un crédito por paso |
-| JavaScript | Lenguaje de programación | Node.Js 18.17.0. | Solo en los nodos Code: leer el texto de cada plataforma y comparar fechas | Python: Se puede usar pero con muchas limitaciones y es mejor javascript|
+| n8n Cloud | Herramienta sin código | n8n 3.4.4 | Corre los flujos A y B en la nube | Make: gasta un crédito por paso |
+| JavaScript | Lenguaje de programación | El Node.js que trae n8n 3.4.4 (no se instala aparte) | Solo en los nodos Code: leer el texto de cada plataforma y comparar fechas. n8n corre sobre Node.js, así que el código se escribe en JavaScript dentro de la herramienta | Python: el nodo Code también lo acepta, pero con más limitaciones; JavaScript es el lenguaje nativo de n8n |
 | Gmail | Servicio o API | Gmail Google V1 | Recibe las reservaciones y envía los avisos | Outlook: Calendar y Sheets ya están en la misma cuenta de Google |
 | Google Sheets | Servicio o API | RESTful versión v4 | Base de datos del proyecto (4 hojas) | SQLite: obligaría a subirlo al repositorio en cada cambio |
 | Google Calendar | Servicio o API | Google Calendar V3 | Calendario del hotel, un evento por reservación | La hoja sola: el caso pide calendario |
 | JSON | Formato de datos | n/a (estándar) | Export de cada flujo en `/flujo` | — |
-| Markdown con Mermaid | Formato de datos | ```mermaid
-info
-``` | Archivos de cada misión y sus diagramas | Imágenes: no se pueden revisar en un diff |
+| Markdown con Mermaid | Formato de datos | La que usa GitHub para dibujar los diagramas (no se instala) | Archivos de cada misión y sus diagramas | Imágenes: no se pueden revisar en un diff |
 | Git y GitHub | Servicio o API | git version 2.55.0 | Repositorio, issues, hitos y tablero | — |
 
 ## Decisiones de diseño

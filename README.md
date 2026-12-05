@@ -18,8 +18,8 @@ Todo corre en la nube, sin la computadora encendida.
 
 | Integrante | Rol |
 |---|---|
-| Javier Aram Ortega Cortez | Backend  |
-| Yordi Hernandez Coronado  | Frontend |
+| Javier Aram Ortega Cortez | Flujo A: reservaciones, validación y traslapes |
+| Yordi Hernandez Coronado  | Flujo B: instrucciones, reseñas y reporte diario |
 
 ## Video
 
