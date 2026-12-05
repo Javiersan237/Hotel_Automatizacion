@@ -1,0 +1,1231 @@
+{
+  "name": "Flujo A · Entrada de reservaciones",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "cd5e58a7-d8a7-43f6-813e-bddca667b54f",
+      "name": "Una por una",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        320,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 1,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ],
+          "q": "-from:me Plataforma Entrada Salida"
+        },
+        "options": {}
+      },
+      "id": "6c9669c7-c7dc-4f8d-97f7-2b87d92745b1",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        576
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZK6mOOf2pBG8RXtN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Toma el cuerpo completo; si no viene, el HTML sin etiquetas; si no, el resumen (snippet, en un solo renglón)\nconst crudo = $json.text || ($json.html || '').replace(/<br\\s*\\/?>|<\\/(p|div|li|tr)>/gi, '\\n').replace(/<[^>]+>/g, ' ') || $json.textPlain || $json.snippet || '';\n// Espacios raros de Gmail (no separables, de ancho cero) y citas \"> \" se limpian\nconst texto = crudo.replace(/&nbsp;/g, ' ').replace(/[   ]/g, ' ').replace(/[​‌‍﻿]/g, '').replace(/^[ \\t]*>+[ \\t]?/gm, '').replace(/\\r/g, '');\nconst ETIQUETAS = 'Plataforma|C[oó]digo|Hu[eé]sped|Correo|Habitaci[oó]n|Entrada|Salida';\n// El valor termina en el fin del renglón o donde empieza la siguiente etiqueta (sirve con texto en un solo renglón)\nconst campo = (etiqueta) => {\n  const m = texto.match(new RegExp('(?:^|[^\\p{L}])' + etiqueta + '[ \\t]*:[ \\t]*(.*?)[ \\t]*(?=\\n|$|(?:' + ETIQUETAS + ')[ \\t]*:)', 'imu'));\n  return m ? m[1].trim() : '';\n};\n// Acepta 2026-12-10, 10/12/2026 o 10-12-2026 y siempre devuelve AAAA-MM-DD\nconst fecha = (v) => {\n  const m = v.match(/^(\\d{1,2})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{4})$/);\n  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : v;\n};\nconst hab = campo('Habitaci[oó]n');\nreturn { json: {\n  plataforma: campo('Plataforma'),\n  codigo_plataforma: campo('C[oó]digo'),\n  huesped: campo('Hu[eé]sped'),\n  correo_huesped: campo('Correo'),\n  habitacion: (hab.match(/\\d+/) || [hab])[0],\n  entrada: fecha(campo('Entrada')),\n  salida: fecha(campo('Salida')),\n  recibida_el: new Date().toISOString()\n} };\n"
+      },
+      "id": "c76842db-3be8-4550-8f60-43072b4a2ddd",
+      "name": "Extraer datos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0",
+          "mode": "list",
+          "cachedResultName": "Hotel Catorce · Reservaciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1661853359,
+          "mode": "list",
+          "cachedResultName": "Configuraciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit#gid=1661853359"
+        },
+        "options": {}
+      },
+      "id": "6bc1ef65-4901-4557-b2d8-263805cd90e7",
+      "name": "Leer configuración",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        768,
+        592
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c9VridjcsGPjOJG2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0",
+          "mode": "list",
+          "cachedResultName": "Hotel Catorce · Reservaciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1561298738,
+          "mode": "list",
+          "cachedResultName": "Habitaciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit#gid=1561298738"
+        },
+        "options": {}
+      },
+      "id": "9de23d97-0a79-4f3c-a566-3a789f257b0d",
+      "name": "Leer habitaciones",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        976,
+        592
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c9VridjcsGPjOJG2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// La entrada de este nodo son las filas de la hoja Habitaciones.\nconst habitaciones = $input.all().map(i => String(i.json.numero));\nconst d = $('Extraer datos').first().json;\nconst fecha = /^\\d{4}-\\d{2}-\\d{2}$/;\nconst errores = [];\nfor (const c of ['plataforma','codigo_plataforma','huesped','correo_huesped','habitacion','entrada','salida']) {\n  if (!d[c]) errores.push('falta ' + c);\n}\nif (d.habitacion && !habitaciones.includes(String(d.habitacion))) errores.push('habitación inexistente');\nif (d.entrada && d.salida) {\n  if (!fecha.test(d.entrada) || !fecha.test(d.salida) || isNaN(Date.parse(d.entrada)) || isNaN(Date.parse(d.salida))) errores.push('fecha con formato inválido');\n  else if (d.salida <= d.entrada) errores.push('la salida no es posterior a la entrada');\n}\nreturn [{ json: { ...d, valido: errores.length === 0, errores: errores.join('; '), estado: errores.length ? 'Error de datos' : '' } }];"
+      },
+      "id": "33856756-3a55-45b7-bbb8-e9a1600146a3",
+      "name": "Validar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "06a97d6e-f0b8-49ce-9ccf-3e21b794e490",
+      "name": "¿Datos válidos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1424,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0",
+          "mode": "list",
+          "cachedResultName": "Hotel Catorce · Reservaciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1126288671,
+          "mode": "list",
+          "cachedResultName": "Reservasiones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit#gid=1126288671"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "plataforma",
+              "displayName": "plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "codigo_plataforma",
+              "displayName": "codigo_plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "huesped",
+              "displayName": "huesped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "correo_huesped",
+              "displayName": "correo_huesped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "habitacion",
+              "displayName": "habitacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "entrada",
+              "displayName": "entrada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "salida",
+              "displayName": "salida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "evento_calendario",
+              "displayName": "evento_calendario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "instrucciones_enviadas",
+              "displayName": "instrucciones_enviadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resena_pedida",
+              "displayName": "resena_pedida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recibida_el",
+              "displayName": "recibida_el",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "96cd8376-40a0-4d7a-9849-b30a2ba81fcd",
+      "name": "Agregar error",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1632,
+        848
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c9VridjcsGPjOJG2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Leer configuración').all().find(i => i.json.clave === 'correo_responsable').json.valor }}",
+        "subject": "=Reservación con error de datos · {{ $('Validar').first().json.codigo_plataforma || 'sin código' }}",
+        "emailType": "text",
+        "message": "=Llegó un correo de reservación que no se pudo registrar.\nPlataforma: {{ $('Validar').first().json.plataforma }}\nHabitación: {{ $('Validar').first().json.habitacion }}\nMotivo: {{ $('Validar').first().json.errores }}\nRevisa el correo original.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e19c5fd6-e708-4867-9ab5-b0101d274f5e",
+      "name": "Aviso de error",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1856,
+        848
+      ],
+      "webhookId": "a67372ca-2b70-4f91-bcba-c7fe66217786",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZK6mOOf2pBG8RXtN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0",
+          "mode": "list",
+          "cachedResultName": "Hotel Catorce · Reservaciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1126288671,
+          "mode": "list",
+          "cachedResultName": "Reservasiones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit#gid=1126288671"
+        },
+        "options": {}
+      },
+      "id": "088e284c-34f5-4c12-8bd6-751297aadffe",
+      "name": "Leer registradas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1632,
+        576
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c9VridjcsGPjOJG2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Choca si es la misma habitación, nueva.entrada < existente.salida y nueva.salida > existente.entrada.\n// Solo cuentan las reservaciones en estado Registrada de la hoja (no el calendario).\n// Google Sheets puede devolver la fecha como 10/12/2026: se pasa a AAAA-MM-DD antes de comparar.\nconst iso = (v) => {\n  const s = String(v || '').trim();\n  const m = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);\n  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : s.slice(0, 10);\n};\nconst nueva = $('Validar').first().json;\nconst registradas = $('Leer registradas').all()\n  .map(i => i.json)\n  .filter(r => r.estado === 'Registrada' && String(r.habitacion) === String(nueva.habitacion));\nconst choque = registradas.find(r => nueva.entrada < iso(r.salida) && nueva.salida > iso(r.entrada));\nreturn [{ json: { ...nueva, choca: !!choque, choca_con_id: choque ? choque.id : '' } }];"
+      },
+      "id": "03daeabc-6fa2-43a0-9181-d9b610e3eafb",
+      "name": "Revisar traslape",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.choca }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1e51322a-a424-4a76-ab97-dd97c7a0750e",
+      "name": "¿Choca?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0",
+          "mode": "list",
+          "cachedResultName": "Hotel Catorce · Reservaciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1126288671,
+          "mode": "list",
+          "cachedResultName": "Reservasiones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit#gid=1126288671"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.codigo_plataforma }}",
+            "plataforma": "={{ $json.plataforma }}",
+            "codigo_plataforma": "={{ $json.codigo_plataforma }}",
+            "huesped": "={{ $json.huesped }}",
+            "correo_huesped": "={{ $json.correo_huesped }}",
+            "habitacion": "={{ $json.habitacion }}",
+            "entrada": "={{ $json.entrada }}",
+            "salida": "={{ $json.salida }}",
+            "estado": "Registrada",
+            "recibida_el": "={{ $json.recibida_el }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "plataforma",
+              "displayName": "plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "codigo_plataforma",
+              "displayName": "codigo_plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "huesped",
+              "displayName": "huesped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "correo_huesped",
+              "displayName": "correo_huesped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "habitacion",
+              "displayName": "habitacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "entrada",
+              "displayName": "entrada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "salida",
+              "displayName": "salida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "evento_calendario",
+              "displayName": "evento_calendario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "instrucciones_enviadas",
+              "displayName": "instrucciones_enviadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resena_pedida",
+              "displayName": "resena_pedida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recibida_el",
+              "displayName": "recibida_el",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "448801dd-f063-41e3-a6b2-fa8b73d93457",
+      "name": "Agregar reservación",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2240,
+        592
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c9VridjcsGPjOJG2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0",
+          "mode": "list",
+          "cachedResultName": "Hotel Catorce · Reservaciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 423391492,
+          "mode": "list",
+          "cachedResultName": "Conflictos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit#gid=423391492"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "recibida_el": "={{ $json.recibida_el }}",
+            "plataforma": "={{ $json.plataforma }}",
+            "codigo_plataforma": "={{ $json.codigo_plataforma }}",
+            "habitacion": "={{ $json.habitacion }}",
+            "entrada": "={{ $json.entrada }}",
+            "salida": "={{ $json.salida }}",
+            "choca_con_id": "={{ $json.choca_con_id }}",
+            "avisado_el": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "recibida_el",
+              "displayName": "recibida_el",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "plataforma",
+              "displayName": "plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "codigo_plataforma",
+              "displayName": "codigo_plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "habitacion",
+              "displayName": "habitacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "entrada",
+              "displayName": "entrada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "salida",
+              "displayName": "salida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "choca_con_id",
+              "displayName": "choca_con_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "avisado_el",
+              "displayName": "avisado_el",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "f0a4bd3f-fca7-4f5f-b77c-82da562e4843",
+      "name": "Agregar a Conflictos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2288,
+        848
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c9VridjcsGPjOJG2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Leer configuración').all().find(i => i.json.clave === 'correo_responsable').json.valor }}",
+        "subject": "=Conflicto de reservación · habitación {{ $('Revisar traslape').first().json.habitacion }}",
+        "emailType": "text",
+        "message": "=Una reservación NO se registró porque se traslapa con otra.\nPlataforma: {{ $('Revisar traslape').first().json.plataforma }} ({{ $('Revisar traslape').first().json.codigo_plataforma }})\nHabitación: {{ $('Revisar traslape').first().json.habitacion }}\nFechas: {{ $('Revisar traslape').first().json.entrada }} al {{ $('Revisar traslape').first().json.salida }}\nChoca con la reservación: {{ $('Revisar traslape').first().json.choca_con_id }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "29290350-ab2a-4572-bbea-f0fdfc70a2f1",
+      "name": "Aviso de conflicto",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2512,
+        848
+      ],
+      "webhookId": "ff25f14d-2353-4d10-8993-efdd1ec05d35",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZK6mOOf2pBG8RXtN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "id"
+        },
+        "start": "={{ $('Revisar traslape').first().json.entrada }}",
+        "end": "={{ $('Revisar traslape').first().json.salida }}",
+        "additionalFields": {
+          "allday": "yes",
+          "summary": "=Hab. {{ $('Revisar traslape').first().json.habitacion }} · {{ $('Revisar traslape').first().json.huesped }} · {{ $('Revisar traslape').first().json.plataforma }}"
+        }
+      },
+      "id": "f8cf7b9e-2cb6-423d-b564-827503f1d7f8",
+      "name": "Crear evento",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        2448,
+        592
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "xo5wJDFjzU7G4486",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0",
+          "mode": "list",
+          "cachedResultName": "Hotel Catorce · Reservaciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1126288671,
+          "mode": "list",
+          "cachedResultName": "Reservasiones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hi_WVM9k8h50Sq5VIFGFBvcI--AV5MeiXvolT9V-gZ0/edit#gid=1126288671"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "codigo_plataforma": "={{ $('Revisar traslape').first().json.codigo_plataforma }}",
+            "evento_calendario": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "codigo_plataforma"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "plataforma",
+              "displayName": "plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "codigo_plataforma",
+              "displayName": "codigo_plataforma",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "huesped",
+              "displayName": "huesped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "correo_huesped",
+              "displayName": "correo_huesped",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "habitacion",
+              "displayName": "habitacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "entrada",
+              "displayName": "entrada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "salida",
+              "displayName": "salida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "evento_calendario",
+              "displayName": "evento_calendario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "instrucciones_enviadas",
+              "displayName": "instrucciones_enviadas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resena_pedida",
+              "displayName": "resena_pedida",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recibida_el",
+              "displayName": "recibida_el",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "3c7a0c99-7790-497b-8a2d-c29fd1bbba01",
+      "name": "Guardar id del evento",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2624,
+        592
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "c9VridjcsGPjOJG2",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Una por una": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Extraer datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Una por una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer datos": {
+      "main": [
+        [
+          {
+            "node": "Leer configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer configuración": {
+      "main": [
+        [
+          {
+            "node": "Leer habitaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer habitaciones": {
+      "main": [
+        [
+          {
+            "node": "Validar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar": {
+      "main": [
+        [
+          {
+            "node": "¿Datos válidos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Datos válidos?": {
+      "main": [
+        [
+          {
+            "node": "Leer registradas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agregar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar error": {
+      "main": [
+        [
+          {
+            "node": "Aviso de error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso de error": {
+      "main": [
+        [
+          {
+            "node": "Una por una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer registradas": {
+      "main": [
+        [
+          {
+            "node": "Revisar traslape",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar traslape": {
+      "main": [
+        [
+          {
+            "node": "¿Choca?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Choca?": {
+      "main": [
+        [
+          {
+            "node": "Agregar a Conflictos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agregar reservación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar reservación": {
+      "main": [
+        [
+          {
+            "node": "Crear evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar a Conflictos": {
+      "main": [
+        [
+          {
+            "node": "Aviso de conflicto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso de conflicto": {
+      "main": [
+        [
+          {
+            "node": "Una por una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear evento": {
+      "main": [
+        [
+          {
+            "node": "Guardar id del evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar id del evento": {
+      "main": [
+        [
+          {
+            "node": "Una por una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d950c052-2d03-4be8-8daf-b831c99fd520",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c13eb2268e037e3fbbb4eb22887d2da0973b96a3ae2ad1f8d797b75d02d87f55"
+  },
+  "nodeGroups": [],
+  "id": "1tw6rwhBzx5EfUxp",
+  "tags": []
+}
